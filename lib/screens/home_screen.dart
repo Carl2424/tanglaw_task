@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+
 import '../providers/task_provider.dart';
 import '../widgets/add_task_sheet.dart';
 import '../widgets/task_tile.dart';
@@ -30,7 +31,9 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (_) => AddTaskSheet(
         onSave: (task) {
           widget.provider.addTask(task);
-          ScaffoldMessenger.of(context).showSnackBar(
+          final messenger = ScaffoldMessenger.of(context);
+          messenger.clearSnackBars();
+          messenger.showSnackBar(
             SnackBar(
               behavior: SnackBarBehavior.floating,
               content: Text('Added "${task.title}" to planner'),
@@ -44,8 +47,18 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Returns a clean readable date string for the aesthetic study header.
   String _todayBanner() {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     final now = DateTime.now();
     return '${months[now.month - 1]} ${now.day}, ${now.year}';
@@ -58,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
       listenable: widget.provider,
       builder: (context, _) {
         final tasks = widget.provider.filteredTasks;
-        final progress = widget.provider.completionRate;
+        final progress = widget.provider.completionRate.clamp(0.0, 1.0);
 
         return Scaffold(
           appBar: AppBar(
@@ -91,8 +104,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: const EdgeInsets.only(right: 16),
                 child: Center(
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
@@ -148,9 +163,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 3),
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.15),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.15,
+                                      ),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Text(
@@ -178,12 +197,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                 child: LinearProgressIndicator(
                                   value: progress,
                                   minHeight: 7,
-                                  backgroundColor:
-                                      Colors.white.withValues(alpha: 0.2),
+                                  backgroundColor: Colors.white.withValues(
+                                    alpha: 0.2,
+                                  ),
                                   valueColor:
                                       const AlwaysStoppedAnimation<Color>(
-                                    Color(0xFFFBBF24),
-                                  ),
+                                        Color(0xFFFBBF24),
+                                      ),
                                 ),
                               ),
                             ],
@@ -205,12 +225,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             filled: true,
                             fillColor: Colors.white,
-                            contentPadding:
-                                const EdgeInsets.symmetric(vertical: 0),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 0,
+                            ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide:
-                                  BorderSide(color: Colors.grey.shade300),
+                              borderSide: BorderSide(
+                                color: Colors.grey.shade300,
+                              ),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -224,7 +246,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(height: 10),
                         // Filter Chips
                         Row(
-                          children: ['All', 'Pending', 'Completed'].map((filter) {
+                          children: ['All', 'Pending', 'Completed'].map((
+                            filter,
+                          ) {
                             final selected =
                                 widget.provider.selectedFilter == filter;
                             return Padding(
@@ -281,19 +305,25 @@ class _HomeScreenState extends State<HomeScreen> {
                                       onToggle: () => widget.provider
                                           .toggleTaskStatus(task.id),
                                       onDelete: () {
-                                        final removedIndex =
-                                            widget.provider.deleteTask(task.id);
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
+                                        final removedIndex = widget.provider
+                                            .deleteTask(task.id);
+                                        final messenger = ScaffoldMessenger.of(
+                                          context,
+                                        );
+                                        messenger.clearSnackBars();
+                                        messenger.showSnackBar(
                                           SnackBar(
                                             behavior: SnackBarBehavior.floating,
                                             content: Text(
-                                                'Removed "${task.title}"'),
+                                              'Removed "${task.title}"',
+                                            ),
                                             action: SnackBarAction(
                                               label: 'UNDO',
-                                              onPressed: () => widget.provider
-                                                  .insertTaskAt(
-                                                      removedIndex, task),
+                                              onPressed: () =>
+                                                  widget.provider.insertTaskAt(
+                                                    removedIndex,
+                                                    task,
+                                                  ),
                                             ),
                                           ),
                                         );
