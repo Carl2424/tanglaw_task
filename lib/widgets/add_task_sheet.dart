@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+
 import '../models/task_model.dart';
 
 /// Modal bottom sheet containing a validated Form for creating new tasks.
@@ -39,11 +40,25 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
 
   /// Opens Flutter's native Material DatePicker with safe date bounds.
   Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final firstDate = DateTime(now.year - 1, now.month, now.day);
+    final lastDate = DateTime(now.year + 2, now.month, now.day);
+    DateTime initialDate = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+    );
+    if (initialDate.isBefore(firstDate)) {
+      initialDate = firstDate;
+    } else if (initialDate.isAfter(lastDate)) {
+      initialDate = lastDate;
+    }
+
     final picked = await showDatePicker(
       context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
     );
     if (picked != null) {
       setState(() => _selectedDate = picked);
@@ -88,9 +103,8 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
             children: [
               Text(
                 'Create New Study Task',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
               // Title Input with Error Handling
@@ -137,7 +151,9 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
                         border: OutlineInputBorder(),
                       ),
                       items: _categories
-                          .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                          .map(
+                            (c) => DropdownMenuItem(value: c, child: Text(c)),
+                          )
                           .toList(),
                       onChanged: (val) {
                         if (val != null) setState(() => _category = val);
@@ -165,7 +181,9 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
                 segments: const [
                   ButtonSegment(value: TaskPriority.low, label: Text('Low')),
                   ButtonSegment(
-                      value: TaskPriority.medium, label: Text('Medium')),
+                    value: TaskPriority.medium,
+                    label: Text('Medium'),
+                  ),
                   ButtonSegment(value: TaskPriority.high, label: Text('High')),
                 ],
                 selected: {_priority},
