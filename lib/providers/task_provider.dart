@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+
 import '../models/task_model.dart';
 
 /// Centralized state manager extending ChangeNotifier.
@@ -41,15 +42,17 @@ class TaskProvider extends ChangeNotifier {
 
   /// Returns a filtered list of tasks based on active status chip and search text.
   List<Task> get filteredTasks {
+    final query = _searchQuery.toLowerCase();
     return _tasks.where((task) {
-      final matchesFilter = _selectedFilter == 'All' ||
+      final matchesFilter =
+          _selectedFilter == 'All' ||
           (_selectedFilter == 'Pending' && !task.isCompleted) ||
           (_selectedFilter == 'Completed' && task.isCompleted);
 
-      final matchesSearch = task.title
-              .toLowerCase()
-              .contains(_searchQuery.toLowerCase()) ||
-          task.category.toLowerCase().contains(_searchQuery.toLowerCase());
+      final matchesSearch =
+          task.title.toLowerCase().contains(query) ||
+          task.description.toLowerCase().contains(query) ||
+          task.category.toLowerCase().contains(query);
 
       return matchesFilter && matchesSearch;
     }).toList();
