@@ -10,7 +10,8 @@ class StatsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final percent = (provider.completionRate * 100).round();
+    final clampedRate = provider.completionRate.clamp(0.0, 1.0);
+    final percent = (clampedRate * 100).round();
 
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -39,7 +40,7 @@ class StatsScreen extends StatelessWidget {
                     width: 130,
                     height: 130,
                     child: CircularProgressIndicator(
-                      value: provider.completionRate,
+                      value: clampedRate,
                       strokeWidth: 11,
                       backgroundColor: Colors.grey.shade200,
                       valueColor: const AlwaysStoppedAnimation<Color>(
