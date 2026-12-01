@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+
 import 'providers/task_provider.dart';
 import 'screens/home_screen.dart';
 
@@ -19,6 +20,12 @@ class TanglawTaskApp extends StatefulWidget {
 class _TanglawTaskAppState extends State<TanglawTaskApp> {
   // Single shared instance of TaskProvider persisted across widget rebuilds.
   final TaskProvider _taskProvider = TaskProvider();
+
+  @override
+  void dispose() {
+    _taskProvider.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
